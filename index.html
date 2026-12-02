@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0b10">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>لمّة</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b0b10; --bg2:#101017; --card:#16161f; --card2:#1d1d28;
+  --line:#262633; --text:#f4f2ec; --muted:#8f8fa0;
+  --gold:#d4af37; --gold2:#f0d778; --gold-soft:rgba(212,175,55,.12);
+  --danger:#e05555; --ok:#4caf7d;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  font-family:'Cairo',system-ui,sans-serif;background:var(--bg);color:var(--text);
+  overscroll-behavior:none;
+}
+button{font-family:inherit;border:none;cursor:pointer;color:inherit;background:none}
+input,textarea{font-family:inherit;color:var(--text)}
+img{display:block;max-width:100%}
+.hidden{display:none!important}
+
+/* ---------- Auth ---------- */
+#auth-view{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 24px;
+  background:radial-gradient(1200px 600px at 50% -10%,rgba(212,175,55,.14),transparent 60%),var(--bg)}
+.auth-logo{width:92px;height:92px;margin-bottom:14px;filter:drop-shadow(0 6px 24px rgba(212,175,55,.35))}
+.auth-name{font-size:44px;font-weight:900;background:linear-gradient(135deg,var(--gold2),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+.auth-tag{color:var(--muted);margin:6px 0 34px;font-size:15px}
+.auth-card{width:100%;max-width:380px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px}
+.btn-gold{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:14px;border-radius:14px;
+  background:linear-gradient(135deg,var(--gold2),var(--gold));color:#1a1405;font-weight:700;font-size:16px}
+.btn-gold:active{transform:scale(.98)}
+.btn-ghost{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:13px;border-radius:14px;
+  background:var(--card2);border:1px solid var(--line);font-weight:600;font-size:15px;margin-top:10px}
+.field{width:100%;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:13px 14px;font-size:15px;margin-top:10px;outline:none}
+.field:focus{border-color:var(--gold)}
+.auth-err{color:var(--danger);font-size:13px;margin-top:10px;min-height:18px;text-align:center}
+.auth-switch{color:var(--gold);font-size:14px;margin-top:14px;text-align:center;font-weight:600}
+.divider{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:13px;margin:16px 0}
+.divider:before,.divider:after{content:"";flex:1;height:1px;background:var(--line)}
+
+/* ---------- App shell ---------- */
+#app{display:flex;flex-direction:column;height:100dvh}
+header.top{display:flex;align-items:center;gap:10px;padding:12px 16px;background:rgba(11,11,16,.92);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--line);position:relative;z-index:5}
+.top-logo{width:34px;height:34px}
+.top-title{font-size:22px;font-weight:900;background:linear-gradient(135deg,var(--gold2),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent;flex:1}
+.icon-btn{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:var(--card);border:1px solid var(--line);font-size:18px}
+main{flex:1;overflow-y:auto;position:relative}
+nav.tabs{display:flex;background:rgba(11,11,16,.95);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+nav.tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0;border-radius:12px;color:var(--muted);font-size:12px;font-weight:600}
+nav.tabs button .ic{font-size:20px}
+nav.tabs button.active{color:var(--gold);background:var(--gold-soft)}
+
+.view{height:100%;overflow-y:auto;padding:14px 14px 90px}
+
+/* ---------- Lists ---------- */
+.row{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:10px;width:100%;text-align:right}
+.row:active{background:var(--card2)}
+.avatar{width:48px;height:48px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;
+  font-weight:900;font-size:20px;color:#1a1405;background:linear-gradient(135deg,var(--gold2),var(--gold));overflow:hidden;position:relative}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.avatar.sm{width:38px;height:38px;font-size:16px}
+.avatar.lg{width:84px;height:84px;font-size:36px}
+.dot{position:absolute;bottom:2px;left:2px;width:11px;height:11px;border-radius:50%;background:var(--ok);border:2px solid var(--card)}
+.row-main{flex:1;min-width:0}
+.row-title{font-weight:700;font-size:15px;display:flex;justify-content:space-between;gap:8px}
+.row-title time{color:var(--muted);font-size:11px;font-weight:400;flex-shrink:0}
+.row-sub{color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.empty{color:var(--muted);text-align:center;padding:60px 20px;font-size:14px;line-height:2}
+.empty .big{font-size:44px}
+
+.fab{position:absolute;bottom:18px;left:18px;width:56px;height:56px;border-radius:18px;font-size:26px;
+  background:linear-gradient(135deg,var(--gold2),var(--gold));color:#1a1405;box-shadow:0 8px 24px rgba(212,175,55,.35);z-index:4}
+.fab:active{transform:scale(.94)}
+
+/* ---------- Chat screen ---------- */
+#chat-view{display:flex;flex-direction:column;height:100%}
+.chat-head{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--bg2);border-bottom:1px solid var(--line)}
+.chat-head .info{flex:1;min-width:0}
+.chat-head .nm{font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat-head .st{color:var(--muted);font-size:12px}
+.chat-head .st.on{color:var(--ok)}
+#msgs{flex:1;overflow-y:auto;padding:14px 12px;display:flex;flex-direction:column;gap:8px}
+.day-sep{align-self:center;background:var(--card2);color:var(--muted);font-size:11px;padding:4px 12px;border-radius:99px;margin:6px 0}
+.bubble{max-width:78%;padding:9px 12px;border-radius:16px;font-size:15px;line-height:1.6;position:relative;word-break:break-word}
+.bubble .meta{display:flex;gap:6px;align-items:center;justify-content:flex-end;font-size:10px;color:var(--muted);margin-top:3px}
+.bubble .sender{font-size:12px;font-weight:700;color:var(--gold);margin-bottom:2px}
+.bubble.mine{align-self:flex-start;background:linear-gradient(135deg,#3a2f10,#2a2209);border:1px solid rgba(212,175,55,.35);border-bottom-left-radius:4px}
+.bubble.theirs{align-self:flex-end;background:var(--card2);border:1px solid var(--line);border-bottom-right-radius:4px}
+.bubble img.att{border-radius:10px;max-width:230px;margin-bottom:4px}
+.bubble audio{max-width:230px;height:38px;margin-top:2px}
+.composer{display:flex;align-items:flex-end;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:var(--bg2);border-top:1px solid var(--line)}
+.composer .field{margin:0;flex:1;border-radius:22px;resize:none;max-height:110px;padding:11px 16px}
+.round-btn{width:44px;height:44px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:19px;
+  background:var(--card);border:1px solid var(--line)}
+.round-btn.send{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#1a1405}
+.round-btn.rec{background:var(--danger);color:#fff;animation:pulse 1.2s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(224,85,85,.5)}50%{box-shadow:0 0 0 9px rgba(224,85,85,0)}}
+.rec-hint{position:absolute;bottom:74px;left:0;right:0;text-align:center;color:var(--danger);font-size:13px;font-weight:700;pointer-events:none}
+
+/* ---------- Feed ---------- */
+.composer-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:14px}
+.composer-card textarea{width:100%;background:transparent;border:none;outline:none;resize:none;font-size:15px;min-height:56px;line-height:1.7}
+.composer-actions{display:flex;justify-content:space-between;align-items:center;margin-top:8px;border-top:1px solid var(--line);padding-top:10px}
+.post{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px}
+.post-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.post-head .who{flex:1}
+.post-head .who .nm{font-weight:700;font-size:14px}
+.post-head .who time{color:var(--muted);font-size:11px}
+.post-text{font-size:15px;line-height:1.8;white-space:pre-wrap;word-break:break-word}
+.post-img{border-radius:12px;margin-top:8px;max-height:340px;object-fit:cover;width:100%}
+.post-actions{display:flex;gap:6px;margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
+.post-actions button{flex:1;padding:8px;border-radius:10px;color:var(--muted);font-size:13px;font-weight:700}
+.post-actions button.liked{color:var(--gold)}
+.comments{margin-top:8px;border-top:1px solid var(--line);padding-top:8px}
+.comment{display:flex;gap:8px;margin-bottom:8px}
+.comment .body{background:var(--bg2);border-radius:12px;padding:7px 11px;font-size:13px;flex:1}
+.comment .body b{color:var(--gold);font-size:12px;display:block}
+.comment-form{display:flex;gap:8px;margin-top:4px}
+.comment-form input{flex:1;background:var(--bg2);border:1px solid var(--line);border-radius:20px;padding:8px 14px;font-size:13px;outline:none}
+
+/* ---------- Profile ---------- */
+.profile-card{display:flex;flex-direction:column;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:26px 16px;margin-bottom:14px}
+.profile-card .nm{font-size:21px;font-weight:900;margin-top:12px}
+.profile-card .em{color:var(--muted);font-size:13px;margin-top:2px;direction:ltr}
+.profile-card .about{color:var(--muted);font-size:14px;margin-top:8px;text-align:center}
+.menu-item{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:15px 16px;margin-bottom:10px;width:100%;text-align:right;font-size:15px;font-weight:600}
+.menu-item:active{background:var(--card2)}
+.menu-item .ic{font-size:19px}
+.menu-item.danger{color:var(--danger)}
+
+/* ---------- Modal ---------- */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.65);backdrop-filter:blur(3px);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.modal{background:var(--bg2);border:1px solid var(--line);border-radius:22px 22px 0 0;width:100%;max-width:520px;max-height:82dvh;display:flex;flex-direction:column;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+.modal h3{font-size:17px;font-weight:900;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between}
+.modal .list{overflow-y:auto;flex:1}
+.check-row{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px solid var(--line);width:100%;text-align:right}
+.check-row .mark{width:24px;height:24px;border-radius:8px;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;color:transparent;flex-shrink:0}
+.check-row.on .mark{background:var(--gold);border-color:var(--gold);color:#1a1405;font-weight:900}
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:var(--card2);border:1px solid var(--gold);color:var(--text);
+  padding:11px 22px;border-radius:99px;font-size:14px;font-weight:600;z-index:99;box-shadow:0 8px 30px rgba(0,0,0,.5);white-space:nowrap}
+.spinner{width:44px;height:44px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--gold);animation:spin 1s linear infinite;margin:80px auto}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(min-width:640px){ .view,main{max-width:640px;margin:0 auto;width:100%} nav.tabs{max-width:640px;margin:0 auto;width:100%} }
+</style>
+</head>
+<body>
+
+<!-- ============ AUTH ============ -->
+<div id="auth-view">
+  <img class="auth-logo" src="icon.svg" alt="لمّة">
+  <div class="auth-name">لمّة</div>
+  <div class="auth-tag">مكانك أنت وصحابك.. بس</div>
+  <div class="auth-card">
+    <button class="btn-gold" id="btn-google">
+      <svg width="20" height="20" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+      دخول بحساب جوجل
+    </button>
+    <div class="divider">أو بالإيميل</div>
+    <div id="email-form">
+      <input class="field hidden" id="f-name" type="text" placeholder="اسمك" maxlength="40">
+      <input class="field" id="f-email" type="email" placeholder="الإيميل" dir="ltr" style="text-align:left">
+      <input class="field" id="f-pass" type="password" placeholder="كلمة السر" dir="ltr" style="text-align:left">
+      <div class="auth-err" id="auth-err"></div>
+      <button class="btn-gold" id="btn-email" style="margin-top:6px">تسجيل دخول</button>
+      <div class="auth-switch" id="auth-switch">أول مرة؟ اعمل حساب جديد</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ APP ============ -->
+<div id="app" class="hidden">
+  <header class="top">
+    <img class="top-logo" src="icon.svg" alt="">
+    <div class="top-title">لمّة</div>
+    <button class="icon-btn" id="btn-install-top" title="تثبيت التطبيق">⤓</button>
+  </header>
+  <main>
+    <!-- chats list -->
+    <section class="view" id="view-chats">
+      <div id="chats-list"></div>
+      <button class="fab" id="fab-new-chat">✏️</button>
+    </section>
+    <!-- feed -->
+    <section class="view hidden" id="view-feed">
+      <div class="composer-card">
+        <textarea id="post-text" placeholder="في إيه يا صاحبي؟ اكتب اللي في بالك..."></textarea>
+        <div id="post-img-preview"></div>
+        <div class="composer-actions">
+          <button class="round-btn" id="btn-post-img" title="صورة">🖼️</button>
+          <button class="btn-gold" id="btn-post" style="width:auto;padding:9px 30px">انشر</button>
+        </div>
+      </div>
+      <div id="feed-list"></div>
+    </section>
+    <!-- profile -->
+    <section class="view hidden" id="view-profile">
+      <div class="profile-card">
+        <div class="avatar lg" id="p-avatar"></div>
+        <div class="nm" id="p-name"></div>
+        <div class="em" id="p-email"></div>
+        <div class="about" id="p-about"></div>
+      </div>
+      <button class="menu-item" id="mi-edit-profile"><span class="ic">✏️</span> تعديل الملف الشخصي</button>
+      <button class="menu-item" id="mi-install"><span class="ic">📲</span> تثبيت التطبيق على الموبايل</button>
+      <button class="menu-item" id="mi-share"><span class="ic">🔗</span> ادعُ صحابك (انسخ اللينك)</button>
+      <button class="menu-item danger" id="mi-logout"><span class="ic">🚪</span> تسجيل خروج</button>
+    </section>
+    <!-- single chat -->
+    <section class="view hidden" id="view-chat" style="padding:0">
+      <div id="chat-view">
+        <div class="chat-head">
+          <button class="icon-btn" id="btn-back">→</button>
+          <div class="avatar sm" id="chat-avatar"></div>
+          <div class="info">
+            <div class="nm" id="chat-name"></div>
+            <div class="st" id="chat-status"></div>
+          </div>
+        </div>
+        <div id="msgs"></div>
+        <div class="rec-hint hidden" id="rec-hint">🔴 بيسجل... دوس تاني للإرسال</div>
+        <div class="composer">
+          <button class="round-btn send" id="btn-send">➤</button>
+          <textarea class="field" id="msg-input" rows="1" placeholder="اكتب رسالة..."></textarea>
+          <button class="round-btn" id="btn-attach" title="صورة">🖼️</button>
+          <button class="round-btn" id="btn-mic" title="صوت">🎤</button>
+        </div>
+      </div>
+    </section>
+  </main>
+  <nav class="tabs" id="tabs">
+    <button data-tab="chats" class="active"><span class="ic">💬</span>الشات</button>
+    <button data-tab="feed"><span class="ic">📰</span>المنشورات</button>
+    <button data-tab="profile"><span class="ic">👤</span>حسابي</button>
+  </nav>
+</div>
+
+<!-- new chat modal -->
+<div class="modal-bg hidden" id="modal-new">
+  <div class="modal">
+    <h3>محادثة جديدة <button class="icon-btn" data-close="modal-new">✕</button></h3>
+    <button class="menu-item" id="btn-new-group"><span class="ic">👥</span> اعمل جروب جديد</button>
+    <div class="list" id="users-list"></div>
+  </div>
+</div>
+
+<!-- new group modal -->
+<div class="modal-bg hidden" id="modal-group">
+  <div class="modal">
+    <h3>جروب جديد <button class="icon-btn" data-close="modal-group">✕</button></h3>
+    <input class="field" id="group-name" placeholder="اسم الجروب" maxlength="50" style="margin-top:0">
+    <div class="list" id="group-users" style="margin-top:10px"></div>
+    <button class="btn-gold" id="btn-create-group" style="margin-top:12px">اعمل الجروب</button>
+  </div>
+</div>
+
+<!-- edit profile modal -->
+<div class="modal-bg hidden" id="modal-profile">
+  <div class="modal">
+    <h3>تعديل الملف <button class="icon-btn" data-close="modal-profile">✕</button></h3>
+    <div style="display:flex;justify-content:center;margin-bottom:12px">
+      <button class="avatar lg" id="edit-avatar" title="غيّر صورتك"></button>
+    </div>
+    <input class="field" id="edit-name" placeholder="اسمك" maxlength="40">
+    <textarea class="field" id="edit-about" placeholder="نبذة عنك (اختياري)" maxlength="120" rows="2"></textarea>
+    <button class="btn-gold" id="btn-save-profile" style="margin-top:12px">احفظ</button>
+  </div>
+</div>
+
+<input type="file" id="file-img" accept="image/*" class="hidden">
+<input type="file" id="file-post-img" accept="image/*" class="hidden">
+<input type="file" id="file-avatar" accept="image/*" class="hidden">
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+/* =====================================================
+   لمّة — إعدادات Firebase (يتم لصقها من لوحة Firebase)
+   ===================================================== */
+const firebaseConfig = {
+  apiKey: "PASTE_API_KEY",
+  authDomain: "PASTE_AUTH_DOMAIN",
+  projectId: "PASTE_PROJECT_ID",
+  storageBucket: "PASTE_STORAGE_BUCKET",
+  messagingSenderId: "PASTE_SENDER_ID",
+  appId: "PASTE_APP_ID"
+};
+/* ===================================================== */
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+let db, auth, me = null, myProfile = null;
+let usersCache = {};
+let currentChat = null, unsubMsgs = null, unsubChats = null, unsubFeed = null, unsubPeer = null;
+let deferredInstall = null;
+let mediaRecorder = null, recChunks = [], recording = false;
+
+function toast(msg){
+  const t = document.createElement('div');
+  t.className = 'toast'; t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 2600);
+}
+
+function configReady(){ return firebaseConfig.apiKey && !firebaseConfig.apiKey.startsWith('PASTE'); }
+
+function initFirebase(){
+  firebase.initializeApp(firebaseConfig);
+  auth = firebase.auth();
+  db = firebase.firestore();
+  auth.onAuthStateChanged(onAuth);
+}
+
+/* ---------------- helpers ---------------- */
+const GOLD_GRADS = [
+  'linear-gradient(135deg,#f0d778,#d4af37)','linear-gradient(135deg,#a18cd1,#6a5acd)',
+  'linear-gradient(135deg,#84fab0,#2f9e6e)','linear-gradient(135deg,#f6b17a,#b85c1e)',
+  'linear-gradient(135deg,#8fd3f4,#2b6cb0)','linear-gradient(135deg,#f093fb,#8e44ad)'
+];
+function gradFor(uid){ let h = 0; for (const c of String(uid)) h = (h*31 + c.charCodeAt(0)) >>> 0; return GOLD_GRADS[h % GOLD_GRADS.length]; }
+function avatarHtml(u, cls){
+  cls = cls || '';
+  if (u && u.photo) return `<div class="avatar ${cls}"><img src="${u.photo}" alt=""></div>`;
+  const ch = (u && u.name ? u.name.trim()[0] : '؟');
+  return `<div class="avatar ${cls}" style="background:${gradFor(u && u.id || ch)}">${esc(ch)}</div>`;
+}
+function timeShort(ts){
+  if (!ts) return '';
+  const d = ts.toDate ? ts.toDate() : new Date(ts);
+  const now = new Date();
+  const sameDay = d.toDateString() === now.toDateString();
+  const yest = new Date(now - 864e5).toDateString() === d.toDateString();
+  const hm = d.toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'});
+  if (sameDay) return hm;
+  if (yest) return 'أمس';
+  return d.toLocaleDateString('ar-EG',{day:'numeric',month:'short'});
+}
+function isOnline(u){ return u && u.lastSeen && (Date.now() - u.lastSeen.toMillis() < 3*60*1000); }
+function setAvatar(el, u){ el.outerHTML = avatarHtml(u, el.className.replace('avatar','').trim()); }
+
+/* ---------------- auth ---------------- */
+let signupMode = false;
+$('auth-switch').onclick = () => {
+  signupMode = !signupMode;
+  $('f-name').classList.toggle('hidden', !signupMode);
+  $('btn-email').textContent = signupMode ? 'اعمل الحساب' : 'تسجيل دخول';
+  $('auth-switch').textContent = signupMode ? 'عندك حساب؟ سجل دخول' : 'أول مرة؟ اعمل حساب جديد';
+  $('auth-err').textContent = '';
+};
+$('btn-google').onclick = async () => {
+  try {
+    $('auth-err').textContent = '';
+    await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
+  } catch(e) {
+    if (e.code === 'auth/popup-blocked' || e.code === 'auth/cancelled-popup-request' || e.code === 'auth/operation-not-supported-in-this-environment') {
+      try { await auth.signInWithRedirect(new firebase.auth.GoogleAuthProvider()); return; } catch(e2){}
+    }
+    $('auth-err').textContent = arErr(e);
+  }
+};
+$('btn-email').onclick = async () => {
+  const email = $('f-email').value.trim(), pass = $('f-pass').value, name = $('f-name').value.trim();
+  $('auth-err').textContent = '';
+  if (!email || !pass) { $('auth-err').textContent = 'اكتب الإيميل وكلمة السر'; return; }
+  try {
+    if (signupMode) {
+      if (!name) { $('auth-err').textContent = 'اكتب اسمك الأول'; return; }
+      const cred = await auth.createUserWithEmailAndPassword(email, pass);
+      await cred.user.updateProfile({ displayName: name });
+      await db.collection('users').doc(cred.user.uid).set({
+        name, about:'', photo:null, email,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+        lastSeen: firebase.firestore.FieldValue.serverTimestamp()
+      });
+    } else {
+      await auth.signInWithEmailAndPassword(email, pass);
+    }
+  } catch(e){ $('auth-err').textContent = arErr(e); }
+};
+function arErr(e){
+  const m = {
+    'auth/invalid-email':'الإيميل مش صح',
+    'auth/user-not-found':'مفيش حساب بالإيميل ده',
+    'auth/wrong-password':'كلمة السر غلط',
+    'auth/invalid-credential':'الإيميل أو كلمة السر غلط',
+    'auth/email-already-in-use':'الإيميل ده متسجل بيه، سجل دخول',
+    'auth/weak-password':'كلمة السر لازم ٦ حروف على الأقل',
+    'auth/too-many-requests':'محاولات كتير، استنى شوية وجرب تاني',
+    'auth/popup-closed-by-user':'قفلت نافذة جوجل قبل ما تكمل',
+    'auth/network-request-failed':'مفيش نت، جرب تاني'
+  };
+  return m[e.code] || 'حصل خطأ: ' + (e.code || e.message);
+}
+
+async function onAuth(user){
+  if (user) {
+    me = user;
+    const ref = db.collection('users').doc(user.uid);
+    const snap = await ref.get();
+    if (!snap.exists) {
+      await ref.set({
+        name: user.displayName || (user.email || 'صديق').split('@')[0],
+        about:'', photo:null, email: user.email || '',
+        createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+        lastSeen: firebase.firestore.FieldValue.serverTimestamp()
+      });
+    } else if (user.displayName && !snap.data().name) {
+      await ref.update({ name: user.displayName });
+    }
+    myProfile = (await ref.get()).data(); myProfile.id = user.uid;
+    usersCache[user.uid] = myProfile;
+    startPresence();
+    $('auth-view').classList.add('hidden');
+    $('app').classList.remove('hidden');
+    renderProfile();
+    startChats();
+    startFeed();
+    loadUsers();
+  } else {
+    me = null;
+    $('app').classList.add('hidden');
+    $('auth-view').classList.remove('hidden');
+    if (unsubChats) unsubChats();
+    if (unsubFeed) unsubFeed();
+    closeChat();
+  }
+}
+
+function startPresence(){
+  const beat = () => { if (me) db.collection('users').doc(me.uid).update({ lastSeen: firebase.firestore.FieldValue.serverTimestamp() }).catch(()=>{}); };
+  beat(); setInterval(beat, 60*1000);
+  window.addEventListener('beforeunload', beat);
+}
+
+async function loadUsers(){
+  const snap = await db.collection('users').get();
+  snap.forEach(d => { usersCache[d.id] = Object.assign({id:d.id}, d.data()); });
+}
+
+/* ---------------- tabs ---------------- */
+$('tabs').addEventListener('click', e => {
+  const b = e.target.closest('button[data-tab]');
+  if (!b) return;
+  showTab(b.dataset.tab);
+});
+function showTab(tab){
+  document.querySelectorAll('nav.tabs button').forEach(x => x.classList.toggle('active', x.dataset.tab === tab));
+  ['chats','feed','profile','chat'].forEach(v => $('view-'+v).classList.toggle('hidden', v !== tab));
+  if (tab !== 'chat') closeChat();
+}
+
+/* ---------------- chats list ---------------- */
+function startChats(){
+  unsubChats = db.collection('chats').where('members','array-contains',me.uid)
+    .onSnapshot(snap => {
+      const arr = [];
+      snap.forEach(d => arr.push(Object.assign({id:d.id}, d.data())));
+      arr.sort((a,b) => (b.lastAt?.toMillis()||0) - (a.lastAt?.toMillis()||0));
+      renderChats(arr);
+    }, err => { $('chats-list').innerHTML = `<div class="empty"><div class="big">⚠️</div>مش قادر يقرأ المحادثات<br>اتأكد من قواعد Firestore</div>`; });
+}
+function chatDisplay(c){
+  if (c.type === 'group') return { name: c.name, sub: c.lastMessage || 'ابدأوا الكلام', other: null };
+  const otherId = c.members.find(x => x !== me.uid);
+  const other = usersCache[otherId] || (c.memberNames && { name: c.memberNames[otherId] }) || { name: 'صديق' };
+  return { name: other.name, sub: c.lastMessage || 'ابدأوا الكلام', other };
+}
+function renderChats(arr){
+  const el = $('chats-list');
+  if (!arr.length) {
+    el.innerHTML = `<div class="empty"><div class="big">💬</div>لسه مفيش محادثات<br>دوس ✏️ وابدأ كلام مع صحابك</div>`;
+    return;
+  }
+  el.innerHTML = arr.map(c => {
+    const d = chatDisplay(c);
+    const av = c.type === 'group'
+      ? `<div class="avatar" style="background:linear-gradient(135deg,#3a2f10,#1a1405);border:1px solid var(--gold)">👥</div>`
+      : avatarHtml(Object.assign({id: c.members.find(x=>x!==me.uid)}, d.other));
+    return `<button class="row" data-chat="${c.id}">
+      ${av}
+      <div class="row-main">
+        <div class="row-title"><span>${esc(d.name)}</span><time>${timeShort(c.lastAt)}</time></div>
+        <div class="row-sub">${esc(d.sub)}</div>
+      </div>
+    </button>`;
+  }).join('');
+}
+$('chats-list').addEventListener('click', e => {
+  const b = e.target.closest('[data-chat]');
+  if (b) openChat(b.dataset.chat);
+});
+
+/* ---------------- new chat / group ---------------- */
+$('fab-new-chat').onclick = async () => {
+  await loadUsers();
+  const others = Object.values(usersCache).filter(u => u.id !== me.uid);
+  $('users-list').innerHTML = others.length
+    ? others.map(u => `<button class="row" data-user="${u.id}">${avatarHtml(u)}<div class="row-main"><div class="row-title"><span>${esc(u.name)}</span></div><div class="row-sub">${esc(u.about||'')}</div></div></button>`).join('')
+    : `<div class="empty"><div class="big">🫂</div>لسه حد من صحابك ما دخلش<br>ابعتلهم اللينك من صفحة حسابي</div>`;
+  $('modal-new').classList.remove('hidden');
+};
+$('users-list').addEventListener('click', async e => {
+  const b = e.target.closest('[data-user]');
+  if (!b) return;
+  const other = usersCache[b.dataset.user];
+  $('modal-new').classList.add('hidden');
+  const id = 'dm_' + [me.uid, other.id].sort().join('_');
+  const ref = db.collection('chats').doc(id);
+  const snap = await ref.get();
+  if (!snap.exists) {
+    await ref.set({
+      type:'dm', members:[me.uid, other.id],
+      memberNames: { [me.uid]: myProfile.name, [other.id]: other.name },
+      lastMessage:'', createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+      lastAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+  }
+  openChat(id);
+});
+$('btn-new-group').onclick = async () => {
+  $('modal-new').classList.add('hidden');
+  await loadUsers();
+  const others = Object.values(usersCache).filter(u => u.id !== me.uid);
+  $('group-users').innerHTML = others.map(u =>
+    `<button class="check-row" data-gu="${u.id}"><span class="mark">✓</span>${avatarHtml(u,'sm')}<div class="row-main"><b>${esc(u.name)}</b></div></button>`).join('')
+    || `<div class="empty">مفيش حد تضيفه لسه</div>`;
+  $('modal-group').classList.remove('hidden');
+};
+$('group-users').addEventListener('click', e => {
+  const b = e.target.closest('[data-gu]');
+  if (b) b.classList.toggle('on');
+});
+$('btn-create-group').onclick = async () => {
+  const name = $('group-name').value.trim();
+  const picked = [...document.querySelectorAll('#group-users .check-row.on')].map(b => b.dataset.gu);
+  if (!name) { toast('اكتب اسم الجروب'); return; }
+  if (!picked.length) { toast('اختار واحد على الأقل'); return; }
+  const members = [me.uid, ...picked];
+  const memberNames = { [me.uid]: myProfile.name };
+  picked.forEach(id => memberNames[id] = usersCache[id].name);
+  const ref = await db.collection('chats').add({
+    type:'group', name, members, memberNames, lastMessage:'',
+    createdBy: me.uid,
+    createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+    lastAt: firebase.firestore.FieldValue.serverTimestamp()
+  });
+  $('group-name').value = '';
+  $('modal-group').classList.add('hidden');
+  openChat(ref.id);
+};
+document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => $(b.dataset.close).classList.add('hidden'));
+
+/* ---------------- single chat ---------------- */
+async function openChat(chatId){
+  const snap = await db.collection('chats').doc(chatId).get();
+  if (!snap.exists) return;
+  currentChat = Object.assign({id: snap.id}, snap.data());
+  showTab('chat');
+  const d = chatDisplay(currentChat);
+  $('chat-name').textContent = d.name;
+  if (unsubPeer) { unsubPeer(); unsubPeer = null; }
+  if (currentChat.type === 'group') {
+    $('chat-avatar').outerHTML = `<div class="avatar sm" id="chat-avatar" style="background:linear-gradient(135deg,#3a2f10,#1a1405);border:1px solid var(--gold)">👥</div>`;
+    $('chat-status').textContent = currentChat.members.length + ' أعضاء';
+    $('chat-status').className = 'st';
+  } else {
+    const otherId = currentChat.members.find(x => x !== me.uid);
+    const other = usersCache[otherId] || { name: d.name };
+    $('chat-avatar').outerHTML = avatarHtml(other, 'sm').replace('class="avatar', 'id="chat-avatar" class="avatar');
+    unsubPeer = db.collection('users').doc(otherId).onSnapshot(s => {
+      if (!s.exists || !currentChat || currentChat.id !== chatId) return;
+      usersCache[otherId] = Object.assign({id:otherId}, s.data());
+      const on = isOnline(s.data());
+      $('chat-status').textContent = on ? 'متصل دلوقتي' : 'آخر ظهور ' + timeShort(s.data().lastSeen);
+      $('chat-status').className = 'st' + (on ? ' on' : '');
+    });
+  }
+  $('msgs').innerHTML = '<div class="spinner"></div>';
+  if (unsubMsgs) unsubMsgs();
+  unsubMsgs = db.collection('chats').doc(chatId).collection('messages')
+    .orderBy('ts','asc').limitToLast(200)
+    .onSnapshot(snap => {
+      renderMsgs(snap);
+      $('msgs').scrollTop = $('msgs').scrollHeight;
+    });
+}
+function closeChat(){
+  if (unsubMsgs) { unsubMsgs(); unsubMsgs = null; }
+  currentChat = null;
+}
+$('btn-back').onclick = () => showTab('chats');
+
+function renderMsgs(snap){
+  const el = $('msgs');
+  const isGroup = currentChat.type === 'group';
+  let html = '', lastDay = '';
+  snap.forEach(doc => {
+    const m = doc.data();
+    const d = m.ts ? m.ts.toDate() : new Date();
+    const day = d.toDateString();
+    if (day !== lastDay) {
+      lastDay = day;
+      const today = new Date().toDateString() === day;
+      const yest = new Date(Date.now()-864e5).toDateString() === day;
+      html += `<div class="day-sep">${today ? 'النهاردة' : yest ? 'أمس' : d.toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'})}</div>`;
+    }
+    const mine = m.uid === me.uid;
+    let body = '';
+    if (m.kind === 'image') body = `<img class="att" src="${m.data}" alt="">` + (m.text ? esc(m.text) : '');
+    else if (m.kind === 'audio') body = `<audio controls src="${m.data}"></audio>`;
+    else body = esc(m.text);
+    const sender = (!mine && isGroup) ? `<div class="sender">${esc(m.name||'')}</div>` : '';
+    html += `<div class="bubble ${mine?'mine':'theirs'}">${sender}${body}
+      <div class="meta"><span>${d.toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'})}</span></div></div>`;
+  });
+  el.innerHTML = html || `<div class="empty"><div class="big">👋</div>قول أول كلمة!</div>`;
+}
+
+async function sendMessage(kind, text, data){
+  if (!currentChat) return;
+  const ref = db.collection('chats').doc(currentChat.id);
+  await ref.collection('messages').add({
+    uid: me.uid, name: myProfile.name, kind, text: text || '', data: data || null,
+    ts: firebase.firestore.FieldValue.serverTimestamp()
+  });
+  const preview = kind === 'image' ? '🖼️ صورة' : kind === 'audio' ? '🎤 رسالة صوتية' : (text || '');
+  await ref.update({ lastMessage: preview.slice(0,80), lastAt: firebase.firestore.FieldValue.serverTimestamp() });
+}
+
+$('btn-send').onclick = async () => {
+  const t = $('msg-input').value.trim();
+  if (!t) return;
+  $('msg-input').value = '';
+  $('msg-input').style.height = 'auto';
+  await sendMessage('text', t);
+};
+$('msg-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('btn-send').click(); }
+});
+$('msg-input').addEventListener('input', function(){
+  this.style.height = 'auto';
+  this.style.height = Math.min(this.scrollHeight, 110) + 'px';
+});
+
+/* image attach in chat */
+$('btn-attach').onclick = () => $('file-img').click();
+$('file-img').onchange = async e => {
+  const f = e.target.files[0];
+  e.target.value = '';
+  if (!f) return;
+  try {
+    const data = await compressImage(f);
+    await sendMessage('image', '', data);
+  } catch(err){ toast('الصورة كبيرة أو في مشكلة'); }
+};
+
+/* voice note */
+$('btn-mic').onclick = async () => {
+  if (recording) { stopRec(); return; }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    recChunks = [];
+    mediaRecorder = new MediaRecorder(stream, { audioBitsPerSecond: 32000 });
+    mediaRecorder.ondataavailable = e => recChunks.push(e.data);
+    mediaRecorder.onstop = async () => {
+      stream.getTracks().forEach(t => t.stop());
+      const blob = new Blob(recChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
+      if (blob.size > 650000) { toast('التسجيل طويل أوي، خده أقصر'); return; }
+      const data = await blobToDataURL(blob);
+      await sendMessage('audio', '', data);
+    };
+    mediaRecorder.start();
+    recording = true;
+    $('btn-mic').classList.add('rec');
+    $('rec-hint').classList.remove('hidden');
+  } catch(e){ toast('محتاج إذن المايك'); }
+};
+function stopRec(){
+  if (mediaRecorder && recording) { mediaRecorder.stop(); }
+  recording = false;
+  $('btn-mic').classList.remove('rec');
+  $('rec-hint').classList.add('hidden');
+}
+function blobToDataURL(blob){
+  return new Promise(res => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(blob); });
+}
+
+/* image compression */
+function compressImage(file, maxSide){
+  maxSide = maxSide || 900;
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      let w = img.width, h = img.height;
+      const scale = Math.min(1, maxSide / Math.max(w,h));
+      w = Math.round(w*scale); h = Math.round(h*scale);
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      c.getContext('2d').drawImage(img, 0, 0, w, h);
+      let q = 0.75, out = c.toDataURL('image/jpeg', q);
+      while (out.length > 700000 && q > 0.3) { q -= 0.15; out = c.toDataURL('image/jpeg', q); }
+      if (out.length > 900000) reject(new Error('too big')); else resolve(out);
+    };
+    img.onerror = reject;
+    img.src = url;
+  });
+}
+
+/* ---------------- feed ---------------- */
+let pendingPostImg = null;
+$('btn-post-img').onclick = () => $('file-post-img').click();
+$('file-post-img').onchange = async e => {
+  const f = e.target.files[0];
+  e.target.value = '';
+  if (!f) return;
+  try {
+    pendingPostImg = await compressImage(f, 1000);
+    $('post-img-preview').innerHTML = `<img src="${pendingPostImg}" style="border-radius:12px;margin-top:8px;max-height:180px">`;
+  } catch(err){ toast('الصورة كبيرة أو في مشكلة'); }
+};
+$('btn-post').onclick = async () => {
+  const t = $('post-text').value.trim();
+  if (!t && !pendingPostImg) return;
+  await db.collection('posts').add({
+    uid: me.uid, name: myProfile.name, text: t, image: pendingPostImg,
+    likes: [], ts: firebase.firestore.FieldValue.serverTimestamp()
+  });
+  $('post-text').value = ''; pendingPostImg = null; $('post-img-preview').innerHTML = '';
+  toast('اتنشر ✨');
+};
+function startFeed(){
+  unsubFeed = db.collection('posts').orderBy('ts','desc').limit(50)
+    .onSnapshot(snap => renderFeed(snap), err => { $('feed-list').innerHTML = `<div class="empty">⚠️ اتأكد من قواعد Firestore</div>`; });
+}
+function renderFeed(snap){
+  const el = $('feed-list');
+  if (snap.empty) { el.innerHTML = `<div class="empty"><div class="big">📰</div>لسه مفيش منشورات<br>اكتب أول بوست للمّة</div>`; return; }
+  el.innerHTML = '';
+  snap.forEach(doc => {
+    const p = doc.data();
+    const u = usersCache[p.uid] || { id: p.uid, name: p.name };
+    const liked = (p.likes || []).includes(me.uid);
+    const div = document.createElement('div');
+    div.className = 'post';
+    div.innerHTML = `
+      <div class="post-head">${avatarHtml(u,'sm')}
+        <div class="who"><div class="nm">${esc(p.name)}</div><time>${timeShort(p.ts)}</time></div>
+        ${p.uid === me.uid ? `<button class="icon-btn" data-del="${doc.id}" title="امسح">🗑️</button>` : ''}
+      </div>
+      ${p.text ? `<div class="post-text">${esc(p.text)}</div>` : ''}
+      ${p.image ? `<img class="post-img" src="${p.image}" alt="">` : ''}
+      <div class="post-actions">
+        <button class="${liked?'liked':''}" data-like="${doc.id}">${liked?'⭐ معجب':'☆ عجبني'} <span>${(p.likes||[]).length || ''}</span></button>
+        <button data-cmt="${doc.id}">💬 تعليقات</button>
+      </div>
+      <div class="comments hidden" id="c-${doc.id}">
+        <div class="c-list"></div>
+        <div class="comment-form">
+          <input placeholder="اكتب تعليق..." maxlength="300">
+          <button class="round-btn send" style="width:38px;height:38px;font-size:15px">➤</button>
+        </div>
+      </div>`;
+    el.appendChild(div);
+  });
+}
+$('feed-list').addEventListener('click', async e => {
+  const like = e.target.closest('[data-like]');
+  const cmt = e.target.closest('[data-cmt]');
+  const del = e.target.closest('[data-del]');
+  if (like) {
+    const ref = db.collection('posts').doc(like.dataset.like);
+    const snap = await ref.get();
+    const likes = snap.data().likes || [];
+    const i = likes.indexOf(me.uid);
+    if (i >= 0) likes.splice(i,1); else likes.push(me.uid);
+    await ref.update({ likes });
+  }
+  if (cmt) {
+    const box = $('c-' + cmt.dataset.cmt);
+    const wasHidden = box.classList.contains('hidden');
+    box.classList.toggle('hidden');
+    if (wasHidden) loadComments(cmt.dataset.cmt, box);
+  }
+  if (del) {
+    if (confirm('تمسح المنشور؟')) await db.collection('posts').doc(del.dataset.del).delete();
+  }
+  const sendBtn = e.target.closest('.comment-form button');
+  if (sendBtn) {
+    const input = sendBtn.parentElement.querySelector('input');
+    const pid = sendBtn.closest('.comments').id.slice(2);
+    const t = input.value.trim();
+    if (!t) return;
+    input.value = '';
+    await db.collection('posts').doc(pid).collection('comments').add({
+      uid: me.uid, name: myProfile.name, text: t,
+      ts: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    loadComments(pid, $('c-'+pid));
+  }
+});
+async function loadComments(pid, box){
+  const snap = await db.collection('posts').doc(pid).collection('comments').orderBy('ts','asc').limit(50).get();
+  box.querySelector('.c-list').innerHTML = snap.empty ? '' : snap.docs.map(d => {
+    const c = d.data();
+    return `<div class="comment">${avatarHtml(usersCache[c.uid]||{id:c.uid,name:c.name},'sm')}
+      <div class="body"><b>${esc(c.name)}</b>${esc(c.text)}</div></div>`;
+  }).join('');
+}
+
+/* ---------------- profile ---------------- */
+function renderProfile(){
+  $('p-name').textContent = myProfile.name || '';
+  $('p-email').textContent = me.email || '';
+  $('p-about').textContent = myProfile.about || '';
+  $('p-avatar').outerHTML = avatarHtml(myProfile,'lg').replace('class="avatar','id="p-avatar" class="avatar');
+}
+$('mi-edit-profile').onclick = () => {
+  $('edit-name').value = myProfile.name || '';
+  $('edit-about').value = myProfile.about || '';
+  $('edit-avatar').outerHTML = avatarHtml(myProfile,'lg').replace('class="avatar','id="edit-avatar" class="avatar');
+  $('modal-profile').classList.remove('hidden');
+};
+$('edit-avatar').onclick = () => $('file-avatar').click();
+let newAvatar = null;
+$('file-avatar').onchange = async e => {
+  const f = e.target.files[0];
+  e.target.value = '';
+  if (!f) return;
+  try {
+    newAvatar = await compressImage(f, 300);
+    $('edit-avatar').innerHTML = `<img src="${newAvatar}">`;
+  } catch(err){ toast('الصورة كبيرة'); }
+};
+$('btn-save-profile').onclick = async () => {
+  const name = $('edit-name').value.trim();
+  if (!name) { toast('اكتب اسمك'); return; }
+  const upd = { name, about: $('edit-about').value.trim() };
+  if (newAvatar) upd.photo = newAvatar;
+  await db.collection('users').doc(me.uid).update(upd);
+  Object.assign(myProfile, upd);
+  usersCache[me.uid] = myProfile;
+  newAvatar = null;
+  renderProfile();
+  $('modal-profile').classList.add('hidden');
+  toast('اتحفظ ✓');
+};
+$('mi-logout').onclick = () => auth.signOut();
+$('mi-share').onclick = async () => {
+  const url = location.origin + location.pathname;
+  if (navigator.share) {
+    try { await navigator.share({ title:'لمّة', text:'تعالى على لمّة — مكاننا إحنا بس', url }); return; } catch(e){}
+  }
+  try { await navigator.clipboard.writeText(url); toast('اللينك اتنسخ ✓ ابعته لصحابك'); }
+  catch(e){ prompt('انسخ اللينك:', url); }
+};
+
+/* ---------------- install prompt ---------------- */
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredInstall = e;
+});
+async function doInstall(){
+  if (deferredInstall) {
+    deferredInstall.prompt();
+    await deferredInstall.userChoice;
+    deferredInstall = null;
+  } else {
+    toast('من المتصفح: قائمة ⋮ ثم "إضافة إلى الشاشة الرئيسية"');
+  }
+}
+$('btn-install-top').onclick = doInstall;
+$('mi-install').onclick = doInstall;
+
+/* ---------------- boot ---------------- */
+if (configReady()) {
+  initFirebase();
+} else {
+  document.querySelector('.auth-card').innerHTML = '<div class="empty" style="padding:30px 10px"><div class="big">⚙️</div>التطبيق لسه بيتجهز...<br>جرب بعد شوية</div>';
+}
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
