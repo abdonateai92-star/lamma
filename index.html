@@ -150,6 +150,15 @@ nav.tabs button.active{color:var(--gold);background:var(--gold-soft)}
 .check-row{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px solid var(--line);width:100%;text-align:right}
 .check-row .mark{width:24px;height:24px;border-radius:8px;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;color:transparent;flex-shrink:0}
 .check-row.on .mark{background:var(--gold);border-color:var(--gold);color:#1a1405;font-weight:900}
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:18px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 6px;text-align:center}
+.stat b{display:block;font-size:22px;color:var(--gold)}
+.stat span{font-size:11px;color:var(--muted)}
+.sec-title{font-size:15px;font-weight:900;color:var(--gold);margin:16px 0 10px}
+.mini-btn{padding:6px 14px;border-radius:10px;font-size:12px;font-weight:700;background:var(--card2);border:1px solid var(--line);flex-shrink:0}
+.mini-btn.warn{color:#f0b429;border-color:#f0b429}
+.mini-btn.danger{color:var(--danger);border-color:var(--danger)}
+.tag-banned{font-size:10px;color:var(--danger);border:1px solid var(--danger);border-radius:99px;padding:1px 8px;margin-right:6px}
 .toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:var(--card2);border:1px solid var(--gold);color:var(--text);
   padding:11px 22px;border-radius:99px;font-size:14px;font-weight:600;z-index:99;box-shadow:0 8px 30px rgba(0,0,0,.5);white-space:nowrap}
 .spinner{width:44px;height:44px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--gold);animation:spin 1s linear infinite;margin:80px auto}
@@ -219,6 +228,16 @@ nav.tabs button.active{color:var(--gold);background:var(--gold-soft)}
       <button class="menu-item" id="mi-share"><span class="ic">🔗</span> ادعُ صحابك (انسخ اللينك)</button>
       <button class="menu-item danger" id="mi-logout"><span class="ic">🚪</span> تسجيل خروج</button>
     </section>
+    <!-- admin -->
+    <section class="view hidden" id="view-admin">
+      <div class="stat-grid" id="admin-stats"></div>
+      <h4 class="sec-title">الأعضاء</h4>
+      <div id="admin-users"></div>
+      <h4 class="sec-title">المحادثات والجروبات</h4>
+      <div id="admin-chats"></div>
+      <h4 class="sec-title">المنشورات</h4>
+      <div id="admin-posts"></div>
+    </section>
     <!-- single chat -->
     <section class="view hidden" id="view-chat" style="padding:0">
       <div id="chat-view">
@@ -245,6 +264,7 @@ nav.tabs button.active{color:var(--gold);background:var(--gold-soft)}
     <button data-tab="chats" class="active"><span class="ic">💬</span>الشات</button>
     <button data-tab="feed"><span class="ic">📰</span>المنشورات</button>
     <button data-tab="profile"><span class="ic">👤</span>حسابي</button>
+    <button data-tab="admin" id="tab-admin" class="hidden"><span class="ic">👑</span>الإدارة</button>
   </nav>
 </div>
 
@@ -292,12 +312,12 @@ nav.tabs button.active{color:var(--gold);background:var(--gold-soft)}
    لمّة — إعدادات Firebase (يتم لصقها من لوحة Firebase)
    ===================================================== */
 const firebaseConfig = {
-  apiKey: "PASTE_API_KEY",
-  authDomain: "PASTE_AUTH_DOMAIN",
-  projectId: "PASTE_PROJECT_ID",
-  storageBucket: "PASTE_STORAGE_BUCKET",
-  messagingSenderId: "PASTE_SENDER_ID",
-  appId: "PASTE_APP_ID"
+  apiKey: "AIzaSyBGwr2m9w8eM5g3E1eBQ9JgsR2-m30LWc0",
+  authDomain: "lamma-7b061.firebaseapp.com",
+  projectId: "lamma-7b061",
+  storageBucket: "lamma-7b061.firebasestorage.app",
+  messagingSenderId: "418697167391",
+  appId: "1:418697167391:web:d4da6b03d0a427ee670b2a"
 };
 /* ===================================================== */
 
@@ -308,6 +328,8 @@ let db, auth, me = null, myProfile = null;
 let usersCache = {};
 let currentChat = null, unsubMsgs = null, unsubChats = null, unsubFeed = null, unsubPeer = null;
 let deferredInstall = null;
+const ADMIN_EMAIL = 'abdonateai92@gmail.com';
+function isAdmin(){ return !!(me && (me.email || '').toLowerCase() === ADMIN_EMAIL); }
 let mediaRecorder = null, recChunks = [], recording = false;
 
 function toast(msg){
@@ -424,6 +446,13 @@ async function onAuth(user){
     }
     myProfile = (await ref.get()).data(); myProfile.id = user.uid;
     usersCache[user.uid] = myProfile;
+    if (myProfile.banned && !isAdmin()) {
+      $('auth-view').classList.remove('hidden');
+      document.querySelector('.auth-card').innerHTML = '<div class="empty" style="padding:30px 10px"><div class="big">🚫</div>حسابك متوقف<br>كلم أدمن لمّة</div>';
+      await auth.signOut();
+      return;
+    }
+    if (isAdmin()) $('tab-admin').classList.remove('hidden');
     startPresence();
     $('auth-view').classList.add('hidden');
     $('app').classList.remove('hidden');
@@ -460,8 +489,9 @@ $('tabs').addEventListener('click', e => {
 });
 function showTab(tab){
   document.querySelectorAll('nav.tabs button').forEach(x => x.classList.toggle('active', x.dataset.tab === tab));
-  ['chats','feed','profile','chat'].forEach(v => $('view-'+v).classList.toggle('hidden', v !== tab));
+  ['chats','feed','profile','chat','admin'].forEach(v => $('view-'+v).classList.toggle('hidden', v !== tab));
   if (tab !== 'chat') closeChat();
+  if (tab === 'admin') renderAdmin();
 }
 
 /* ---------------- chats list ---------------- */
@@ -870,6 +900,85 @@ $('mi-share').onclick = async () => {
   try { await navigator.clipboard.writeText(url); toast('اللينك اتنسخ ✓ ابعته لصحابك'); }
   catch(e){ prompt('انسخ اللينك:', url); }
 };
+
+/* ---------------- admin ---------------- */
+async function renderAdmin(){
+  if (!isAdmin()) return;
+  $('admin-stats').innerHTML = '<div class="spinner" style="margin:20px auto"></div>';
+  const [users, chats, posts] = await Promise.all([
+    db.collection('users').get(),
+    db.collection('chats').get(),
+    db.collection('posts').get()
+  ]);
+  const groups = chats.docs.filter(d => d.data().type === 'group');
+  $('admin-stats').innerHTML =
+    `<div class="stat"><b>${users.size}</b><span>عضو</span></div>
+     <div class="stat"><b>${chats.size}</b><span>محادثة</span></div>
+     <div class="stat"><b>${groups.length}</b><span>جروب</span></div>
+     <div class="stat"><b>${posts.size}</b><span>منشور</span></div>`;
+  $('admin-users').innerHTML = users.docs.map(d => {
+    const u = Object.assign({id:d.id}, d.data());
+    return `<div class="row">
+      ${avatarHtml(u,'sm')}
+      <div class="row-main">
+        <div class="row-title"><span>${esc(u.name||'')}${u.banned?'<span class="tag-banned">محظور</span>':''}</span></div>
+        <div class="row-sub" style="direction:ltr;text-align:right">${esc(u.email||'')}</div>
+      </div>
+      ${u.id === me.uid ? '' : `
+        <button class="mini-btn warn" data-ban="${u.id}" data-banned="${u.banned?1:0}">${u.banned?'فك الحظر':'حظر'}</button>
+        <button class="mini-btn danger" data-deluser="${u.id}">حذف</button>`}
+    </div>`;
+  }).join('') || '<div class="empty">مفيش أعضاء</div>';
+  $('admin-chats').innerHTML = chats.docs.map(d => {
+    const c = d.data();
+    const label = c.type === 'group' ? `👥 ${c.name||'جروب'}` : `💬 ${(c.memberNames && Object.values(c.memberNames).join(' × ')) || 'محادثة'}`;
+    return `<div class="row">
+      <div class="row-main"><div class="row-title"><span>${esc(label)}</span><time>${timeShort(c.lastAt)}</time></div>
+      <div class="row-sub">${c.members ? c.members.length + ' أعضاء' : ''} — ${esc(c.lastMessage||'')}</div></div>
+      <button class="mini-btn danger" data-delchat="${d.id}">حذف</button>
+    </div>`;
+  }).join('') || '<div class="empty">مفيش محادثات</div>';
+  const postDocs = posts.docs.sort((a,b)=>(b.data().ts?.toMillis()||0)-(a.data().ts?.toMillis()||0));
+  $('admin-posts').innerHTML = postDocs.map(d => {
+    const p = d.data();
+    return `<div class="row">
+      <div class="row-main"><div class="row-title"><span>${esc(p.name||'')}</span><time>${timeShort(p.ts)}</time></div>
+      <div class="row-sub">${esc((p.text||'🖼️ صورة').slice(0,60))}</div></div>
+      <button class="mini-btn danger" data-delpost="${d.id}">حذف</button>
+    </div>`;
+  }).join('') || '<div class="empty">مفيش منشورات</div>';
+}
+$('view-admin').addEventListener('click', async e => {
+  const ban = e.target.closest('[data-ban]');
+  const delUser = e.target.closest('[data-deluser]');
+  const delChat = e.target.closest('[data-delchat]');
+  const delPost = e.target.closest('[data-delpost]');
+  if (ban) {
+    const toBan = ban.dataset.banned !== '1';
+    await db.collection('users').doc(ban.dataset.ban).update({ banned: toBan });
+    toast(toBan ? 'اتحظر ✓' : 'اتفك الحظر ✓');
+    renderAdmin();
+  }
+  if (delUser && confirm('تحذف العضو ده نهائي؟')) {
+    await db.collection('users').doc(delUser.dataset.deluser).delete();
+    toast('اتحذف ✓');
+    renderAdmin();
+  }
+  if (delChat && confirm('تحذف المحادثة دي بكل رسايلها؟')) {
+    const msgs = await db.collection('chats').doc(delChat.dataset.delchat).collection('messages').get();
+    const batch = db.batch();
+    msgs.forEach(m => batch.delete(m.ref));
+    batch.delete(db.collection('chats').doc(delChat.dataset.delchat));
+    await batch.commit();
+    toast('اتحذفت ✓');
+    renderAdmin();
+  }
+  if (delPost && confirm('تحذف المنشور ده؟')) {
+    await db.collection('posts').doc(delPost.dataset.delpost).delete();
+    toast('اتحذف ✓');
+    renderAdmin();
+  }
+});
 
 /* ---------------- install prompt ---------------- */
 window.addEventListener('beforeinstallprompt', e => {
