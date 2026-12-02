@@ -224,9 +224,65 @@ nav.tabs button.active:before{content:"";position:absolute;top:-9px;width:34px;h
 .tag-banned{font-size:10px;color:var(--danger);border:1px solid var(--danger);border-radius:99px;padding:1px 8px;margin-right:6px}
 @media(min-width:640px){ .view,main{max-width:640px;margin:0 auto;width:100%} nav.tabs{max-width:640px;margin:0 auto;width:100%} }
 
+/* ---------- v4 upgrades ---------- */
+#msgs{scroll-behavior:smooth}
+.typing-sub{color:var(--gold);font-weight:800}
+.st.typing{color:var(--gold);font-weight:800}
+.unread-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--gold);margin-right:6px;box-shadow:0 0 6px rgba(24,119,242,.6)}
+.row-sub.unread{color:var(--text);font-weight:800}
+.tab-badge{position:absolute;top:4px;left:calc(50% - 26px);min-width:18px;height:18px;border-radius:99px;background:#e0415f;color:#fff;font-size:10.5px;font-weight:900;display:flex;align-items:center;justify-content:center;padding:0 5px;box-shadow:0 2px 8px rgba(224,65,95,.4);z-index:2}
+.ticks{font-size:11px}
+.ticks.seen{color:#a7f3c7;font-weight:900}
+.react-summary{display:flex;gap:10px;color:var(--muted);font-size:12.5px;font-weight:700;margin-top:10px}
+.post-actions{position:relative}
+.react-pop{position:absolute;bottom:46px;right:4px;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:6px 8px;display:flex;gap:2px;box-shadow:var(--shadow);z-index:5;animation:pop .18s ease}
+.react-pop button{font-size:22px;padding:4px 6px;border-radius:50%;transition:transform .12s}
+.react-pop button:active{transform:scale(1.3)}
+.composer{position:relative}
+.emoji-pop{position:absolute;bottom:64px;left:10px;right:10px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px;display:grid;grid-template-columns:repeat(6,1fr);gap:2px;box-shadow:var(--shadow);z-index:6;animation:pop .18s ease}
+.emoji-pop button{font-size:23px;padding:7px 0;border-radius:10px}
+.emoji-pop button:active{background:var(--card2);transform:scale(1.15)}
+.stories{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 12px;margin-bottom:6px;scrollbar-width:none}
+.stories::-webkit-scrollbar{display:none}
+.story{display:flex;flex-direction:column;align-items:center;gap:5px;flex-shrink:0;width:64px}
+.story-ring{display:block;padding:2.5px;border-radius:50%;background:var(--gold-grad)}
+.story-ring .avatar{box-shadow:0 0 0 2px var(--bg)}
+.story-nm{font-size:11px;color:var(--muted);font-weight:700;max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lightbox{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;animation:fadeIn .2s ease}
+.lightbox img{max-width:100%;max-height:76dvh;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.lb-cap{color:#fff;margin-top:14px;font-size:14px;font-weight:700}
+.lb-close{position:absolute;top:calc(14px + env(safe-area-inset-top));left:16px;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;font-size:18px;display:flex;align-items:center;justify-content:center}
+.dm-state{margin-right:auto;color:var(--muted);font-size:12px;font-weight:700}
+body,.row,.post,.menu-item,.composer-card,.profile-card,.stat,.p-stat,.icon-btn,.round-btn{transition:transform .15s ease,background-color .25s ease,border-color .25s ease,color .25s ease}
+.field,.composer-card textarea,.comment-form input{transition:border-color .2s,box-shadow .2s,background-color .25s}
+header.top,nav.tabs,.chat-head,.composer,.modal{transition:background-color .25s ease,border-color .25s ease}
+
+/* ---------- dark mode ---------- */
+body.dark{--bg:#18191a;--bg2:#3a3b3c;--card:#242526;--card2:#3a3b3c;--line:#3e4042;--line2:rgba(24,119,242,.5);--text:#e4e6eb;--muted:#b0b3b8;--gold-soft:rgba(24,119,242,.18);--shadow:0 4px 24px rgba(0,0,0,.45)}
+body.dark{background-image:radial-gradient(900px 480px at 50% -8%,rgba(24,119,242,.12),transparent 62%)}
+body.dark::-webkit-scrollbar-thumb{background:#3a3b3c}
+body.dark #auth-view{background:radial-gradient(1100px 560px at 50% -12%,rgba(24,119,242,.2),transparent 60%),radial-gradient(700px 500px at 85% 110%,rgba(24,119,242,.1),transparent 60%),#18191a}
+body.dark .auth-card{background:rgba(36,37,38,.94);border-color:#3e4042}
+body.dark .field{background:#3a3b3c;border-color:#3e4042}
+body.dark .field:focus{background:#242526;border-color:var(--gold)}
+body.dark header.top{background:rgba(24,25,26,.92)}
+body.dark nav.tabs{background:rgba(24,25,26,.95)}
+body.dark .chat-head{background:rgba(24,25,26,.94)}
+body.dark #chat-view{background:#18191a}
+body.dark .composer{background:rgba(24,25,26,.95)}
+body.dark .composer-card textarea:focus,body.dark .comment-form input:focus,body.dark .field:focus{background:#242526}
+body.dark .modal{background:#242526;border-color:#3e4042}
+body.dark .modal:before{background:#3a3b3c}
+body.dark .check-row .mark{border-color:#3e4042}
+body.dark .profile-card .avatar.lg{border-color:#242526}
+body.dark .story-ring .avatar{box-shadow:0 0 0 2px #18191a}
+body.dark .btn-ghost{background:#3a3b3c}
+body.dark .rec-hint{text-shadow:0 1px 2px #000}
+
 </style>
 </head>
 <body>
+<script>try{var _t=localStorage.getItem("lamma-theme");if(_t==="dark"||(!_t&&matchMedia("(prefers-color-scheme: dark)").matches))document.body.classList.add("dark")}catch(e){}</script>
 
 <!-- ============ AUTH ============ -->
 <div id="auth-view">
@@ -265,6 +321,7 @@ nav.tabs button.active:before{content:"";position:absolute;top:-9px;width:34px;h
     </section>
     <!-- feed -->
     <section class="view hidden" id="view-feed">
+      <div class="stories hidden" id="stories"></div>
       <div class="composer-card">
         <div class="composer-top">
           <div class="avatar sm" id="composer-avatar"></div>
@@ -294,6 +351,7 @@ nav.tabs button.active:before{content:"";position:absolute;top:-9px;width:34px;h
       </div>
       <button class="menu-item" id="mi-install"><span class="ic">📲</span> تثبيت التطبيق على الموبايل</button>
       <button class="menu-item" id="mi-share"><span class="ic">🔗</span> ادعُ صحابك (انسخ اللينك)</button>
+      <button class="menu-item" id="mi-dark"><span class="ic" id="dark-ic">🌙</span> الوضع الليلي <span class="dm-state" id="dark-state"></span></button>
       <button class="menu-item danger" id="mi-logout"><span class="ic">🚪</span> تسجيل خروج</button>
       <h4 class="sec-title">منشوراتي</h4>
       <div id="my-posts"></div>
@@ -324,14 +382,16 @@ nav.tabs button.active:before{content:"";position:absolute;top:-9px;width:34px;h
         <div class="composer">
           <button class="round-btn send" id="btn-send">➤</button>
           <textarea class="field" id="msg-input" rows="1" placeholder="اكتب رسالة..."></textarea>
+          <button class="round-btn" id="btn-emoji" title="إيموجي">😊</button>
           <button class="round-btn" id="btn-attach" title="صورة">🖼️</button>
+          <div class="emoji-pop hidden" id="emoji-pop"></div>
           <button class="round-btn" id="btn-mic" title="صوت">🎤</button>
         </div>
       </div>
     </section>
   </main>
   <nav class="tabs" id="tabs">
-    <button data-tab="chats" class="active"><span class="ic">💬</span>الشات</button>
+    <button data-tab="chats" class="active"><span class="ic">💬</span>الشات<span class="tab-badge hidden" id="badge-chats"></span></button>
     <button data-tab="feed"><span class="ic">📰</span>المنشورات</button>
     <button data-tab="profile"><span class="ic">👤</span>حسابي</button>
     <button data-tab="admin" id="tab-admin" class="hidden"><span class="ic">👑</span>الإدارة</button>
@@ -343,6 +403,7 @@ nav.tabs button.active:before{content:"";position:absolute;top:-9px;width:34px;h
   <div class="modal">
     <h3>محادثة جديدة <button class="icon-btn" data-close="modal-new">✕</button></h3>
     <button class="menu-item" id="btn-new-group"><span class="ic">👥</span> اعمل جروب جديد</button>
+    <input class="field" id="user-search" placeholder="🔍 دوّر على صاحبك..." style="margin:2px 0 10px">
     <div class="list" id="users-list"></div>
   </div>
 </div>
@@ -397,6 +458,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 let db, auth, me = null, myProfile = null;
 let usersCache = {};
 let currentChat = null, unsubMsgs = null, unsubChats = null, unsubFeed = null, unsubPeer = null, feedDocs = [];
+let lastMsgsSnap = null, unsubChatDoc = null, peerOn = false, peerSeen = null, prevChatMap = {}, lastReadWrite = 0, typingTimer = null, typingSent = false, lpTimer = null, lpFired = false;
 let deferredInstall = null;
 const ADMIN_EMAIL = 'abdonateai92@gmail.com';
 function isAdmin(){ return !!(me && (me.email || '').toLowerCase() === ADMIN_EMAIL); }
@@ -571,6 +633,14 @@ function startChats(){
       const arr = [];
       snap.forEach(d => arr.push(Object.assign({id:d.id}, d.data())));
       arr.sort((a,b) => (b.lastAt?.toMillis()||0) - (a.lastAt?.toMillis()||0));
+      arr.forEach(c => {
+        const prev = prevChatMap[c.id];
+        const ts = c.lastAt?.toMillis() || 0;
+        if (prev && ts > prev && c.lastSender && c.lastSender !== me.uid && (!currentChat || currentChat.id !== c.id)) {
+          toast('💬 ' + chatDisplay(c).name + ': ' + (c.lastMessage || '').slice(0, 40));
+        }
+        prevChatMap[c.id] = ts;
+      });
       renderChats(arr);
     }, err => { $('chats-list').innerHTML = `<div class="empty"><div class="big">⚠️</div>مش قادر يقرأ المحادثات<br>اتأكد من قواعد Firestore</div>`; });
 }
@@ -582,23 +652,31 @@ function chatDisplay(c){
 }
 function renderChats(arr){
   const el = $('chats-list');
+  const badge = $('badge-chats');
   if (!arr.length) {
     el.innerHTML = `<div class="empty"><div class="big">💬</div>لسه مفيش محادثات<br>دوس ✏️ وابدأ كلام مع صحابك</div>`;
+    if (badge) badge.classList.add('hidden');
     return;
   }
+  let unread = 0;
   el.innerHTML = arr.map(c => {
     const d = chatDisplay(c);
+    const myRead = c.lastRead && c.lastRead[me.uid];
+    const isUnread = !!(c.lastMessage) && (c.lastAt?.toMillis()||0) > (myRead?.toMillis()||0) && c.lastSender !== me.uid;
+    if (isUnread) unread++;
+    const otherTyping = c.typing && Object.keys(c.typing).some(id => id !== me.uid && c.typing[id]);
     const av = c.type === 'group'
-      ? `<div class="avatar" style="background:linear-gradient(135deg,#3a2f10,#1a1405);border:1px solid var(--gold)">👥</div>`
+      ? `<div class="avatar" style="background:linear-gradient(135deg,#2f8cf9,#1460c9)">👥</div>`
       : avatarHtml(Object.assign({id: c.members.find(x=>x!==me.uid)}, d.other));
     return `<button class="row" data-chat="${c.id}">
       ${av}
       <div class="row-main">
         <div class="row-title"><span>${esc(d.name)}</span><time>${timeShort(c.lastAt)}</time></div>
-        <div class="row-sub">${esc(d.sub)}</div>
+        <div class="row-sub ${isUnread?'unread':''}">${otherTyping ? '<span class="typing-sub">✍️ يكتب الآن...</span>' : esc(d.sub)}${isUnread ? '<span class="unread-dot"></span>' : ''}</div>
       </div>
     </button>`;
   }).join('');
+  if (badge) { badge.textContent = unread > 9 ? '9+' : unread; badge.classList.toggle('hidden', !unread); }
 }
 $('chats-list').addEventListener('click', e => {
   const b = e.target.closest('[data-chat]');
@@ -675,7 +753,7 @@ async function openChat(chatId){
   $('chat-name').textContent = d.name;
   if (unsubPeer) { unsubPeer(); unsubPeer = null; }
   if (currentChat.type === 'group') {
-    $('chat-avatar').outerHTML = `<div class="avatar sm" id="chat-avatar" style="background:linear-gradient(135deg,#3a2f10,#1a1405);border:1px solid var(--gold)">👥</div>`;
+    $('chat-avatar').outerHTML = `<div class="avatar sm" id="chat-avatar" style="background:linear-gradient(135deg,#2f8cf9,#1460c9)">👥</div>`;
     $('chat-status').textContent = currentChat.members.length + ' أعضاء';
     $('chat-status').className = 'st';
   } else {
@@ -685,22 +763,67 @@ async function openChat(chatId){
     unsubPeer = db.collection('users').doc(otherId).onSnapshot(s => {
       if (!s.exists || !currentChat || currentChat.id !== chatId) return;
       usersCache[otherId] = Object.assign({id:otherId}, s.data());
-      const on = isOnline(s.data());
-      $('chat-status').textContent = on ? 'متصل دلوقتي' : 'آخر ظهور ' + timeShort(s.data().lastSeen);
-      $('chat-status').className = 'st' + (on ? ' on' : '');
+      peerOn = isOnline(s.data());
+      peerSeen = s.data().lastSeen;
+      updateChatStatus();
     });
   }
+  if (unsubChatDoc) { unsubChatDoc(); unsubChatDoc = null; }
+  unsubChatDoc = db.collection('chats').doc(chatId).onSnapshot(s => {
+    if (!s.exists || !currentChat || currentChat.id !== chatId) return;
+    currentChat = Object.assign({id: s.id}, s.data());
+    updateChatStatus();
+    if (lastMsgsSnap) renderMsgs(lastMsgsSnap);
+  });
   $('msgs').innerHTML = '<div class="spinner"></div>';
   if (unsubMsgs) unsubMsgs();
   unsubMsgs = db.collection('chats').doc(chatId).collection('messages')
     .orderBy('ts','asc').limitToLast(200)
     .onSnapshot(snap => {
+      lastMsgsSnap = snap;
       renderMsgs(snap);
       $('msgs').scrollTop = $('msgs').scrollHeight;
+      markRead();
     });
 }
+function updateChatStatus(){
+  if (!currentChat) return;
+  const st = $('chat-status');
+  const typingMap = currentChat.typing || {};
+  if (currentChat.type === 'group') {
+    const t = Object.keys(typingMap).filter(id => id !== me.uid && typingMap[id]);
+    st.textContent = t.length ? '✍️ ' + esc((usersCache[t[0]] && usersCache[t[0]].name) || (currentChat.memberNames && currentChat.memberNames[t[0]]) || 'حد') + ' يكتب الآن...' : currentChat.members.length + ' أعضاء';
+    st.className = 'st' + (t.length ? ' typing' : '');
+  } else {
+    const otherId = currentChat.members.find(x => x !== me.uid);
+    if (typingMap[otherId]) { st.textContent = '✍️ يكتب الآن...'; st.className = 'st typing'; }
+    else { st.textContent = peerOn ? 'متصل دلوقتي' : 'آخر ظهور ' + timeShort(peerSeen); st.className = 'st' + (peerOn ? ' on' : ''); }
+  }
+}
+function markRead(){
+  if (!currentChat) return;
+  const now = Date.now();
+  if (now - lastReadWrite < 8000) return;
+  const lr = currentChat.lastRead && currentChat.lastRead[me.uid];
+  const lastTs = currentChat.lastAt;
+  if (lr && lastTs && lr.toMillis() >= lastTs.toMillis()) return;
+  lastReadWrite = now;
+  db.collection('chats').doc(currentChat.id).update({ ['lastRead.' + me.uid]: firebase.firestore.FieldValue.serverTimestamp() }).catch(() => {});
+}
+function setTyping(on){
+  if (!currentChat) return;
+  const field = 'typing.' + me.uid;
+  const ref = db.collection('chats').doc(currentChat.id);
+  if (on) { if (!typingSent) { typingSent = true; ref.update({ [field]: true }).catch(() => {}); } }
+  else if (typingSent) { typingSent = false; ref.update({ [field]: firebase.firestore.FieldValue.delete() }).catch(() => {}); }
+}
 function closeChat(){
+  setTyping(false);
   if (unsubMsgs) { unsubMsgs(); unsubMsgs = null; }
+  if (unsubChatDoc) { unsubChatDoc(); unsubChatDoc = null; }
+  lastMsgsSnap = null;
+  peerOn = false; peerSeen = null;
+  $('emoji-pop').classList.add('hidden');
   currentChat = null;
 }
 $('btn-back').onclick = () => showTab('chats');
@@ -709,6 +832,8 @@ function renderMsgs(snap){
   const el = $('msgs');
   const isGroup = currentChat.type === 'group';
   let html = '', lastDay = '';
+  let lastMineId = null;
+  for (let i = snap.docs.length - 1; i >= 0; i--) { if (snap.docs[i].data().uid === me.uid) { lastMineId = snap.docs[i].id; break; } }
   snap.forEach(doc => {
     const m = doc.data();
     const d = m.ts ? m.ts.toDate() : new Date();
@@ -725,8 +850,15 @@ function renderMsgs(snap){
     else if (m.kind === 'audio') body = `<audio controls src="${m.data}"></audio>`;
     else body = esc(m.text);
     const sender = (!mine && isGroup) ? `<div class="sender">${esc(m.name||'')}</div>` : '';
+    let ticks = '';
+    if (mine && !isGroup && doc.id === lastMineId && m.ts) {
+      const otherId = currentChat.members.find(x => x !== me.uid);
+      const or = currentChat.lastRead && currentChat.lastRead[otherId];
+      const seen = or && or.toMillis() >= m.ts.toMillis();
+      ticks = `<span class="ticks${seen?' seen':''}">${seen ? '✓✓' : '✓'}</span>`;
+    }
     html += `<div class="bubble ${mine?'mine':'theirs'}">${sender}${body}
-      <div class="meta"><span>${d.toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'})}</span></div></div>`;
+      <div class="meta"><span>${d.toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'})}</span>${ticks}</div></div>`;
   });
   el.innerHTML = html || `<div class="empty"><div class="big">👋</div>قول أول كلمة!</div>`;
 }
@@ -739,12 +871,14 @@ async function sendMessage(kind, text, data){
     ts: firebase.firestore.FieldValue.serverTimestamp()
   });
   const preview = kind === 'image' ? '🖼️ صورة' : kind === 'audio' ? '🎤 رسالة صوتية' : (text || '');
-  await ref.update({ lastMessage: preview.slice(0,80), lastAt: firebase.firestore.FieldValue.serverTimestamp() });
+  await ref.update({ lastMessage: preview.slice(0,80), lastAt: firebase.firestore.FieldValue.serverTimestamp(), lastSender: me.uid });
 }
 
 $('btn-send').onclick = async () => {
   const t = $('msg-input').value.trim();
   if (!t) return;
+  setTyping(false);
+  $('emoji-pop').classList.add('hidden');
   $('msg-input').value = '';
   $('msg-input').style.height = 'auto';
   await sendMessage('text', t);
@@ -755,6 +889,33 @@ $('msg-input').addEventListener('keydown', e => {
 $('msg-input').addEventListener('input', function(){
   this.style.height = 'auto';
   this.style.height = Math.min(this.scrollHeight, 110) + 'px';
+  setTyping(true);
+  clearTimeout(typingTimer);
+  typingTimer = setTimeout(() => setTyping(false), 2500);
+});
+
+/* emoji picker */
+const EMOJIS = '😀 😂 🤣 😊 😍 😘 😜 🤔 😎 🥳 😭 😢 😡 👍 👎 🙏 👏 💪 🔥 ❤️ 💔 ✨ 🎉 ⭐ 🌙 ☕ 🍕 ⚽ 🚗 🇪🇬'.split(' ');
+$('emoji-pop').innerHTML = EMOJIS.map(e => `<button type="button">${e}</button>`).join('');
+$('emoji-pop').addEventListener('click', e => {
+  if (e.target.tagName !== 'BUTTON') return;
+  const ta = $('msg-input');
+  const s = ta.selectionStart || ta.value.length;
+  ta.value = ta.value.slice(0, s) + e.target.textContent + ta.value.slice(ta.selectionEnd);
+  ta.focus();
+  ta.selectionStart = ta.selectionEnd = s + e.target.textContent.length;
+});
+$('btn-emoji').onclick = () => $('emoji-pop').classList.toggle('hidden');
+
+/* image lightbox */
+function openLightbox(src, cap){
+  $('lb-img').src = src;
+  $('lb-cap').textContent = cap || '';
+  $('lightbox').classList.remove('hidden');
+}
+$('lightbox').addEventListener('click', () => $('lightbox').classList.add('hidden'));
+$('msgs').addEventListener('click', e => {
+  if (e.target.classList && e.target.classList.contains('att')) openLightbox(e.target.src, '');
 });
 
 /* image attach in chat */
@@ -823,7 +984,96 @@ function compressImage(file, maxSide){
   });
 }
 
+
+/* reactions */
+function myReaction(p){
+  if (!p) return null;
+  if (p.reactions && p.reactions[me.uid]) return p.reactions[me.uid];
+  return (p.likes || []).includes(me.uid) ? '❤️' : null;
+}
+async function reactTo(pid, emoji){
+  const ref = db.collection('posts').doc(pid);
+  const upd = { likes: emoji ? firebase.firestore.FieldValue.arrayUnion(me.uid) : firebase.firestore.FieldValue.arrayRemove(me.uid) };
+  upd['reactions.' + me.uid] = emoji || firebase.firestore.FieldValue.delete();
+  await ref.update(upd);
+}
+const REACTS = ['❤️','👍','😂','😮','😢','🔥'];
+function closeReactPop(){ const p = $('react-pop'); if (p) p.remove(); }
+function showReactPop(btn){
+  closeReactPop();
+  lpFired = true;
+  const pop = document.createElement('div');
+  pop.className = 'react-pop';
+  pop.id = 'react-pop';
+  REACTS.forEach(em => {
+    const s = document.createElement('button');
+    s.type = 'button';
+    s.textContent = em;
+    s.onclick = async ev => {
+      ev.stopPropagation();
+      const pid = btn.dataset.like;
+      closeReactPop();
+      await reactTo(pid, em);
+    };
+    pop.appendChild(s);
+  });
+  btn.parentElement.appendChild(pop);
+}
+document.addEventListener('pointerdown', e => {
+  const b = e.target.closest('[data-like]');
+  if (!b) return;
+  clearTimeout(lpTimer);
+  lpTimer = setTimeout(() => { lpTimer = null; showReactPop(b); }, 500);
+});
+['pointerup','pointercancel','pointerleave'].forEach(ev => document.addEventListener(ev, () => { if (lpTimer) { clearTimeout(lpTimer); lpTimer = null; } }));
+document.addEventListener('click', e => { if (!e.target.closest('.react-pop') && !e.target.closest('[data-like]')) closeReactPop(); });
+
+/* stories rail */
+function renderStories(){
+  const el = $('stories');
+  if (!el) return;
+  const seenU = {}; const items = [];
+  feedDocs.forEach(d => {
+    const p = d.data();
+    if (!p.image || seenU[p.uid]) return;
+    seenU[p.uid] = true;
+    items.push({ img: p.image, uid: p.uid, name: p.name, ts: p.ts });
+  });
+  if (!items.length) { el.innerHTML = ''; el.classList.add('hidden'); return; }
+  el.classList.remove('hidden');
+  el._items = items;
+  el.innerHTML = items.slice(0,12).map((s, i) => {
+    const u = usersCache[s.uid] || { id: s.uid, name: s.name };
+    return `<button class="story" data-story="${i}"><span class="story-ring">${avatarHtml(u,'sm')}</span><span class="story-nm">${esc((s.name || '').split(' ')[0])}</span></button>`;
+  }).join('');
+}
+$('stories').addEventListener('click', e => {
+  const b = e.target.closest('[data-story]');
+  if (!b || !$('stories')._items) return;
+  const s = $('stories')._items[+b.dataset.story];
+  if (s) openLightbox(s.img, s.name + ' · ' + timeShort(s.ts));
+});
+
+/* dark mode toggle */
+function applyDark(on){
+  document.body.classList.toggle('dark', on);
+  try { localStorage.setItem('lamma-theme', on ? 'dark' : 'light'); } catch(e) {}
+  $('dark-state').textContent = on ? 'مفتوح' : 'مقفول';
+  $('dark-ic').textContent = on ? '☀️' : '🌙';
+}
+$('mi-dark').onclick = () => applyDark(!document.body.classList.contains('dark'));
+applyDark(document.body.classList.contains('dark'));
+
+/* search friends in new-chat modal */
+$('user-search').addEventListener('input', function(){
+  const q = this.value.trim();
+  document.querySelectorAll('#users-list [data-user]').forEach(b => {
+    b.style.display = (!q || b.textContent.includes(q)) ? '' : 'none';
+  });
+});
+
 /* ---------------- feed ---------------- */
+
 let pendingPostImg = null;
 $('btn-post-img').onclick = () => $('file-post-img').click();
 $('file-post-img').onchange = async e => {
@@ -852,13 +1102,17 @@ function startFeed(){
 function renderFeed(snap){
   feedDocs = snap.docs;
   renderMyPosts();
+  renderStories();
   const el = $('feed-list');
   if (snap.empty) { el.innerHTML = `<div class="empty"><div class="big">📰</div>لسه مفيش منشورات<br>اكتب أول بوست للمّة</div>`; return; }
   el.innerHTML = '';
   snap.forEach(doc => {
     const p = doc.data();
     const u = usersCache[p.uid] || { id: p.uid, name: p.name };
-    const liked = (p.likes || []).includes(me.uid);
+    const myR = myReaction(p);
+    const counts = {}; let total = 0;
+    Object.keys(p.reactions || {}).forEach(x => { counts[p.reactions[x]] = (counts[p.reactions[x]] || 0) + 1; total++; });
+    (p.likes || []).forEach(x => { if (!(p.reactions || {})[x]) { counts['❤️'] = (counts['❤️'] || 0) + 1; total++; } });
     const div = document.createElement('div');
     div.className = 'post';
     div.innerHTML = `
@@ -868,8 +1122,9 @@ function renderFeed(snap){
       </div>
       ${p.text ? `<div class="post-text">${esc(p.text)}</div>` : ''}
       ${p.image ? `<img class="post-img" src="${p.image}" alt="">` : ''}
+      ${total ? `<div class="react-summary">${Object.keys(counts).slice(0,3).map(e => e + ' ' + counts[e]).join(' · ')}</div>` : ''}
       <div class="post-actions">
-        <button class="${liked?'liked':''}" data-like="${doc.id}">${liked?'⭐ معجب':'☆ عجبني'} <span>${(p.likes||[]).length || ''}</span></button>
+        <button class="${myR?'liked':''}" data-like="${doc.id}">${myR ? myR + ' أعجبني' : '☆ عجبني'} <span>${total || ''}</span></button>
         <button data-cmt="${doc.id}">💬 تعليقات</button>
       </div>
       <div class="comments hidden" id="c-${doc.id}">
@@ -886,13 +1141,13 @@ $('feed-list').addEventListener('click', async e => {
   const like = e.target.closest('[data-like]');
   const cmt = e.target.closest('[data-cmt]');
   const del = e.target.closest('[data-del]');
+  const pimg = e.target.closest('.post-img');
+  if (pimg) { openLightbox(pimg.src, ''); return; }
   if (like) {
-    const ref = db.collection('posts').doc(like.dataset.like);
-    const snap = await ref.get();
-    const likes = snap.data().likes || [];
-    const i = likes.indexOf(me.uid);
-    if (i >= 0) likes.splice(i,1); else likes.push(me.uid);
-    await ref.update({ likes });
+    if (lpFired) { lpFired = false; return; }
+    const pid = like.dataset.like;
+    const pd = feedDocs.find(d => d.id === pid);
+    await reactTo(pid, myReaction(pd && pd.data()) ? null : '❤️');
   }
   if (cmt) {
     const box = $('c-' + cmt.dataset.cmt);
@@ -949,7 +1204,8 @@ function renderMyPosts(){
   mine.forEach(doc => {
     const p = doc.data();
     const u = usersCache[p.uid] || { id: p.uid, name: p.name };
-    const liked = (p.likes || []).includes(me.uid);
+    const myR = myReaction(p);
+    const total = (p.likes || []).length;
     const div = document.createElement('div');
     div.className = 'post';
     div.innerHTML = `
@@ -960,7 +1216,7 @@ function renderMyPosts(){
       ${p.text ? `<div class="post-text">${esc(p.text)}</div>` : ''}
       ${p.image ? `<img class="post-img" src="${p.image}" alt="">` : ''}
       <div class="post-actions">
-        <button class="${liked?'liked':''}" data-like="${doc.id}">${liked?'⭐ معجب':'☆ عجبني'} <span>${(p.likes||[]).length || ''}</span></button>
+        <button class="${myR?'liked':''}" data-like="${doc.id}">${myR ? myR + ' أعجبني' : '☆ عجبني'} <span>${total || ''}</span></button>
       </div>`;
     el.appendChild(div);
   });
@@ -968,13 +1224,13 @@ function renderMyPosts(){
 $('my-posts').addEventListener('click', async e => {
   const like = e.target.closest('[data-like]');
   const del = e.target.closest('[data-del]');
+  const pimg = e.target.closest('.post-img');
+  if (pimg) { openLightbox(pimg.src, ''); return; }
   if (like) {
-    const ref = db.collection('posts').doc(like.dataset.like);
-    const snap = await ref.get();
-    const likes = snap.data().likes || [];
-    const i = likes.indexOf(me.uid);
-    if (i >= 0) likes.splice(i,1); else likes.push(me.uid);
-    await ref.update({ likes });
+    if (lpFired) { lpFired = false; return; }
+    const pid = like.dataset.like;
+    const pd = feedDocs.find(d => d.id === pid);
+    await reactTo(pid, myReaction(pd && pd.data()) ? null : '❤️');
   }
   if (del) {
     if (confirm('تمسح المنشور؟')) await db.collection('posts').doc(del.dataset.del).delete();
@@ -1126,5 +1382,6 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
+<div class="lightbox hidden" id="lightbox"><button class="lb-close" id="lb-close">✕</button><img id="lb-img" alt=""><div class="lb-cap" id="lb-cap"></div></div>
 </body>
 </html>
