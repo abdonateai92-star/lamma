@@ -435,6 +435,7 @@ body.dark .rec-hint{text-shadow:0 1px 2px #000}
 <input type="file" id="file-post-img" accept="image/*" class="hidden">
 <input type="file" id="file-avatar" accept="image/*" class="hidden">
 
+<div class="lightbox hidden" id="lightbox"><button class="lb-close" id="lb-close">✕</button><img id="lb-img" alt=""><div class="lb-cap" id="lb-cap"></div></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -1382,6 +1383,5 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
-<div class="lightbox hidden" id="lightbox"><button class="lb-close" id="lb-close">✕</button><img id="lb-img" alt=""><div class="lb-cap" id="lb-cap"></div></div>
 </body>
 </html>
